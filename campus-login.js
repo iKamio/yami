@@ -1,5 +1,5 @@
 // 校园网自动登录
-// 触发：network-changed / cron。已在线不重复登录；连不上认证服务器（数据流量等）静默跳过。
+// 触发：network-changed（连上 WiFi/网络变化时检查一次）或手动。已在线不重复登录；连不上认证服务器（数据流量等）静默跳过。无定时任务。
 (function () {
   var HOST = "10.2.255.26";
   var args = (typeof $argument === "object" && $argument) ? $argument : {};
@@ -16,7 +16,7 @@
 
   if (!phone || !password || !carrier) { log("手机号/密码/运营商未填全，跳过"); return finish(); }
 
-  // 节流：20 秒内只跑一次（network-changed 与 cron 可能撞车）
+  // 节流：20 秒内只跑一次（网络变化可能连续触发多次）
   var now = Date.now();
   var last = 0;
   try { last = parseInt($persistentStore.read("campus_login_last") || "0", 10) || 0; } catch (e) {}
